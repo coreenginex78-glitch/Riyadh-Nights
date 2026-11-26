@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05060b">
+<title>ليالي الرياض</title>
+<style>
+/* ===== شاشة التحميل: خط النظام ثابت (ما يتبدّل أبدًا) وتظهر فورًا قبل أي شي ثاني ===== */
+html,body{background:#05060b}
+#splash{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 30%,#1b1236 0%,#0a0d1c 55%,#05060b 100%);color:#f7f1e3;font-family:Tahoma,'Segoe UI',system-ui,sans-serif;text-align:center;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(from 0deg,#f2c14e,#fff1b8,transparent 70%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1.1s linear infinite}
+#splash .ttl{font-size:22px;font-weight:700;color:#ffd873;letter-spacing:.3px}
+#splash .sub{font-size:13.5px;color:#9aa4c4;min-height:20px}
+#splash .bar{width:min(260px,70vw);height:5px;border-radius:99px;background:#ffffff14;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#b8860b,#f2c14e,#fff1b8);transition:width .35s ease}
+#splash button{display:none;margin-top:6px;background:linear-gradient(180deg,#ffd873,#f2b705);color:#231600;border:0;border-radius:99px;padding:11px 26px;font-size:15px;font-weight:700;font-family:Tahoma,system-ui,sans-serif}
+#splash.err .ring{animation:none;background:#e5393d55}
+#splash.err button{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.loading>.s,body.loading>#addGamesOverlay{visibility:hidden}
+</style>
+<link id="gf" rel="stylesheet" media="print" onload="this.media='all';window.__gf=1" onerror="window.__gf=2" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800;900&family=Marcellus&display=block">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="window.__libErr=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+:root{
+  --deep:#05060b; --navy:#0a0d1c; --navy2:#12172f; --plum:#1b1236;
+  --gold:#f2c14e; --gold-soft:#ffe08a; --gold-deep:#b8860b; --teal:#2fe6c9; --pink:#ff4d7e;
+  --ink:#f7f1e3; --muted:#9aa4c4; --line:#ffffff14; --gline:#f2c14e38;
+  --goldgrad:linear-gradient(135deg,#fff1b8 0%,#f2c14e 38%,#b8860b 68%,#ffe08a 100%);
+  --glass:linear-gradient(165deg,#ffffff0d,#ffffff04);
+  --sadu-red:#9c2b2b; --sadu-sand:#e7c99b; --sadu-ink:#1c1410;
+}
+*{box-sizing:border-box;margin:0;font-family:'Tajawal',system-ui,Tahoma,sans-serif}
+body{background:var(--deep);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.brand{font-family:'Lalezar','Tajawal',Tahoma,sans-serif;font-weight:400}
+html[lang="en"] h1,html[lang="en"] h2,html[lang="en"] .brand{font-family:'Marcellus','Tajawal',Georgia,serif;letter-spacing:.5px}
+html[dir="ltr"] .steps{text-align:left}
+.goldtext{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* ===== خلفية فاخرة مشتركة: سماء ليلية + هالات ذهبية + نجوم + أفق الرياض ===== */
+#home,#join,#hub,#langGate{background:radial-gradient(ellipse at 50% 0%,var(--plum) 0%,var(--navy) 52%,var(--deep) 100%)}
+#home::before,#join::before,#hub::before,#langGate::before{content:'';position:fixed;inset:0;background-image:radial-gradient(1.4px 1.4px at 18% 22%,#ffe49aaa,transparent),radial-gradient(1.4px 1.4px at 68% 15%,#9ff3e6aa,transparent),radial-gradient(1px 1px at 38% 32%,#ffffff66,transparent),radial-gradient(1px 1px at 84% 26%,#ffe49a77,transparent),radial-gradient(1.4px 1.4px at 58% 10%,#ffffff66,transparent),radial-gradient(1px 1px at 12% 40%,#9ff3e666,transparent),radial-gradient(1px 1px at 92% 45%,#ffffff55,transparent),radial-gradient(1px 1px at 28% 8%,#ffffff55,transparent);opacity:.9;pointer-events:none;animation:tw 6s ease-in-out infinite alternate}
+#home::after,#join::after,#hub::after,#langGate::after{content:'';position:fixed;inset:-20%;background:radial-gradient(40% 35% at 20% 18%,#f2c14e1f,transparent 70%),radial-gradient(38% 34% at 82% 78%,#2fe6c91a,transparent 70%);pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(90px,24vh,180px);z-index:0;pointer-events:none}
+.skyline .glow{animation:glowPulse 4.5s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+.s{display:none;position:fixed;inset:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;text-align:center}
+.s>*:not(.skyline){position:relative;z-index:1}
+.logo{width:74px;height:74px;filter:drop-shadow(0 0 18px #f2c14e66)}
+.orn{display:flex;align-items:center;gap:10px;width:min(280px,70vw);margin:2px auto}
+.orn::before,.orn::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.orn i{width:7px;height:7px;transform:rotate(45deg);background:var(--goldgrad);box-shadow:0 0 10px #f2c14e99}
+
+/* ===== شريط السدو: نقش تراثي نجدي (مثلثات/معينات) يُستخدم كفاصل فاخر ===== */
+.sadu{width:min(230px,62vw);height:12px;margin:4px auto;opacity:.92;filter:drop-shadow(0 2px 6px #0007)}
+/* ===== نقش المشربية: زخرفة هندسية خفيفة بالخلفية (تراث العمارة النجدية) ===== */
+.mashrabiya{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23f2c14e' stroke-width='1.1'%3E%3Cpath d='M32 2 L62 32 L32 62 L2 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3C/g%3E%3C/svg%3E")}
+
+.topBadges{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:2px}
+.badge{font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:999px;letter-spacing:.2px}
+.badge.store{background:#0d1f1ccc;border:1px solid #2fe6c966;color:var(--teal);backdrop-filter:blur(8px)}
+.badge.offer{background:var(--goldgrad);color:#2a1900;font-weight:800;box-shadow:0 6px 20px #f2c14e44}
+
+.brand{font-size:clamp(44px,9vw,64px);letter-spacing:.5px;line-height:1.1;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 26px #f2c14e55)}
+.tag{color:var(--muted);font-size:14.5px;letter-spacing:.2px;font-weight:500}
+
+.devRow{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.devCard{position:relative;width:184px;border-radius:22px;padding:26px 16px 22px;cursor:pointer;text-align:center;background:var(--glass),#0b0f22d9;border:1px solid var(--gline);box-shadow:0 18px 40px #000a,inset 0 1px 0 #ffffff1a;backdrop-filter:blur(14px);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+.devCard::before{content:'';position:absolute;top:0;left:18%;right:18%;height:2px;border-radius:0 0 4px 4px;background:var(--accent,var(--gold));box-shadow:0 0 14px var(--accent,var(--gold))}
+.devCard:hover{transform:translateY(-4px);border-color:var(--accent,var(--gold))}
+.devCard:active{transform:translateY(1px) scale(.97)}
+.devCard:focus-visible,button:focus-visible,.gcard:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+.devCard.tv{--accent:var(--gold)}
+.devCard.phone{--accent:var(--teal)}
+.devCard .di{width:64px;height:64px;padding:16px;border-radius:50%;margin:0 auto 14px;color:var(--accent,var(--gold));border:1.5px solid var(--accent,var(--gold));background:radial-gradient(circle at 35% 30%,#ffffff14,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--accent,var(--gold)) 40%,transparent)}
+.devCard b{display:block;font-size:18px;color:var(--ink);margin-bottom:5px;font-weight:800}
+.devCard span{font-size:12.5px;color:var(--muted);display:block;line-height:1.6}
+
+/* ===== شاشة اختيار اللغة ===== */
+#langGate{background:radial-gradient(ellipse at 50% 0%,var(--plum) 0%,var(--navy) 52%,var(--deep) 100%)}
+.langRow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.langCard{width:168px;border-radius:20px;padding:24px 14px;cursor:pointer;background:var(--glass),#0b0f22d9;border:1px solid var(--gline);box-shadow:0 16px 36px #000a,inset 0 1px 0 #ffffff1a;transition:transform .16s,border-color .16s}
+.langCard:hover,.langCard:focus-visible{transform:translateY(-4px);border-color:var(--gold-soft);outline:none}
+.langCard b{display:block;font-size:19px;margin-bottom:4px}
+.langCard span{font-size:12px;color:var(--muted)}
+.langCard .f1{font-size:30px;margin-bottom:8px}
+
+/* ===== زر تبديل اللغة الدائم ===== */
+#langToggle{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));z-index:50;background:#0b0f22cc;border:1px solid var(--gline);color:var(--gold-soft);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;backdrop-filter:blur(10px);box-shadow:0 8px 20px #0007}
+html[dir="rtl"] #langToggle{left:10px}
+html[dir="ltr"] #langToggle{right:10px}
+#langToggle:active{transform:scale(.95)}
+
+button{background:var(--teal);color:#06211c;border:0;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;margin:2px;font-family:'Tajawal',sans-serif;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.96)}
+button.r{background:#e5393d;color:#fff}button.g{background:#2fcf7a;color:#042016}
+button.gold,.goldbtn{background:var(--goldgrad);color:#231600;font-weight:800;box-shadow:0 8px 22px #f2c14e33}
+button.back{background:transparent;border:1px solid var(--gline);color:var(--muted);border-radius:999px;font-weight:700;padding:10px 24px}
+button.back:hover{border-color:var(--gold-soft);color:var(--gold-soft)}
+input{padding:13px;font-size:18px;border-radius:12px;border:0;width:230px;text-align:center}
+.box{background:#05070fcc;border:1px solid var(--gline);border-radius:18px;padding:14px 20px;font-size:15px;line-height:1.6;text-align:center;backdrop-filter:blur(10px)}
+
+/* ===== القائمة ===== */
+#hub{overflow-y:scroll;overflow-x:hidden;padding-top:34px;padding-bottom:34px;scrollbar-width:thin;scrollbar-color:var(--gold) var(--deep);justify-content:flex-start !important}
+#hub h1{font-size:34px;line-height:1.2}
+#hub .tag{font-size:14px;margin-top:-6px;margin-bottom:6px}
+#hub::-webkit-scrollbar{width:12px}
+#hub::-webkit-scrollbar-track{background:var(--deep)}
+#hub::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:8px;border:3px solid var(--deep)}
+#hubGrid{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:1400px;margin:0 auto;width:100%}
+.gcard{position:relative;z-index:1;width:clamp(150px,22vw,236px);min-width:150px;border-radius:22px;padding:22px 16px 18px;cursor:pointer;text-align:center;background:var(--glass),#0b0f22d9;border:1px solid var(--gline);box-shadow:0 16px 36px #000a,inset 0 1px 0 #ffffff14;backdrop-filter:blur(12px);transition:transform .16s ease,border-color .16s}
+.gcard:hover{transform:translateY(-4px);border-color:var(--gc,var(--gold))}
+.gcard:active{transform:translateY(2px) scale(.97)}
+.gcard .gi{font-size:34px;width:68px;height:68px;line-height:68px;border-radius:20px;margin:0 auto 12px;background:radial-gradient(circle at 35% 30%,#ffffff1c,#00000033);border:1px solid var(--gline)}
+.gcard b{display:block;font-size:16.5px;margin-bottom:5px;color:var(--ink)}
+.gcard p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.gcard.add{--gc:var(--gold);border:1.5px dashed #f2c14e66}
+.gcard.add .gi{color:var(--gold-soft);background:radial-gradient(circle at 35% 30%,#f2c14e2a,transparent)}
+
+/* ===== نافذة إضافة الألعاب ===== */
+#addGamesOverlay{display:none;position:fixed;inset:0;background:#03040acc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:998;align-items:center;justify-content:center;flex-direction:column;padding:18px;text-align:center;overflow-y:auto}
+.agCard{width:min(560px,100%);max-height:100%;overflow-y:auto;background:linear-gradient(165deg,#161b38f2,#080b1af7);border:1px solid var(--gline);border-radius:26px;padding:28px 24px;box-shadow:0 30px 70px #000c,inset 0 1px 0 #ffffff1a;position:relative}
+.agCard::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--goldgrad);box-shadow:0 0 16px var(--gold)}
+.agCard h2{font-size:26px;line-height:1.35}
+.dlBanner{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 6px;padding:16px 14px;border-radius:18px;background:linear-gradient(135deg,#f2c14e26,#f2c14e0d);border:1px solid #f2c14e66}
+.dlBanner .ic{font-size:30px}
+.dlBanner b{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;font-size:25px;line-height:1.3;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.steps{list-style:none;padding:0;margin:14px 0 4px;text-align:right;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.75;font-size:15px;color:#dfe3f2}
+.steps li .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--goldgrad);color:#2a1900;font-weight:800;display:grid;place-items:center;font-size:14px;margin-top:2px}
+.agCode{color:var(--gold-soft);text-shadow:0 0 22px #f2c14e66;font-family:'Lalezar',sans-serif;font-size:46px;letter-spacing:.1em;margin:14px auto;padding:8px 26px;border-radius:18px;background:#ffffff0d;border:1px solid var(--gline);display:inline-block;line-height:1.3}
+.pbar{width:min(300px,80%);height:6px;border-radius:99px;background:#ffffff14;overflow:hidden;margin:10px auto 0;display:none}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold-deep),var(--gold),#fff1b8);transition:width .2s}
+
+/* ===== التلفزيون / الجوال ===== */
+#tvTop{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#codeBox{font-family:'Tajawal',sans-serif;border-top:2px solid var(--gold)}
+#codeBox>*:first-child{font-size:13px;color:var(--muted);font-weight:600}
+#code{font-family:'Lalezar',sans-serif;font-size:46px;font-weight:400;letter-spacing:8px;display:block;margin-top:2px;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#mk,#agMk{margin-top:10px;display:flex;justify-content:center}
+#mk canvas,#agMk canvas{box-shadow:0 8px 24px #0009}
+#join .joinCard{position:relative;z-index:1;background:var(--glass),#0b0f22e6;border:1px solid var(--gline);border-radius:24px;padding:28px 24px;box-shadow:0 20px 44px #000a,inset 0 1px 0 #ffffff1a;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,90vw);backdrop-filter:blur(14px)}
+#join .joinCard::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);box-shadow:0 0 14px var(--teal)}
+#join h1{font-size:34px}
+#join input{background:#070b1ecc;color:var(--ink);border:1px solid #2a3260;box-shadow:inset 0 2px 6px #0007;transition:border-color .15s,box-shadow .15s;font-family:'Tajawal',sans-serif}
+#join input:focus{outline:none;border-color:var(--gold);box-shadow:inset 0 2px 6px #0007,0 0 0 3px #f2c14e33}
+#join input::placeholder{color:#7987ad}
+#join .joinCard button{width:100%;background:var(--goldgrad);color:#231600;font-weight:800;box-shadow:0 8px 22px #f2c14e33}
+#join .joinCard #qrScanBtn{background:#ffffff0f;color:var(--teal);border:1px solid #2fe6c955;box-shadow:none}
+#jm{min-height:20px;font-size:13.5px;color:var(--gold-soft)}
+#ph{background:var(--deep);display:none;align-items:center;justify-content:center;gap:12px}
+#phSpin{display:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff1b8,transparent 70%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#phMsg{font-size:17px;opacity:.92;padding:0 20px;line-height:1.7;max-width:420px}
+
+/* مؤشر "جاري التحميل" العام فوق اللعبة */
+#busy{position:fixed;inset:0;z-index:9500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#05060bf2;color:var(--ink);text-align:center}
+#busy .ring{width:62px;height:62px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),#fff1b8,transparent 70%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1.1s linear infinite}
+#busy p{font-size:17px;color:var(--gold-soft);font-weight:700}
+
+@media (prefers-reduced-motion:reduce){
+  #home::before,#join::before,#hub::before,#langGate::before,#home::after,#join::after,#hub::after,#langGate::after,.skyline .glow,#splash .ring,#phSpin,#busy .ring{animation:none!important}
+}
+</style></head>
+<body class="loading">
+
+<div id="splash" role="status" aria-live="polite">
+  <div class="ring"></div>
+  <div class="ttl" id="splashTtl">جاري التحميل</div>
+  <div class="sub" id="ldSub">Getting Riyadh Nights ready... / نجهّز لك ليالي الرياض...</div>
+  <div class="bar"><i id="ldBar"></i></div>
+  <button onclick="location.reload()" id="splashRetryBtn">Retry / إعادة المحاولة</button>
+</div>
+
+<div class="mashrabiya" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="saduPat0" width="23" height="12" patternUnits="userSpaceOnUse"><rect width="23" height="12" fill="none"/><path d="M0,12 L11.5,0 L23,12 Z" fill="#9c2b2b"/><path d="M11.5,12 L23,0" stroke="#e7c99b" stroke-width="1"/><circle cx="11.5" cy="9.5" r="1.3" fill="#f2c14e"/></pattern></defs></svg>
+
+<button id="langToggle" style="display:none" onclick="toggleLang()" aria-label="Toggle language / تبديل اللغة">English 🌐</button>
+
+<div class="s" id="langGate" style="display:flex">
+<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M42 8a24 24 0 1 0 14 40A20 20 0 0 1 42 8z" fill="url(#lg0)"/><path d="M47 14l2.2 4.8 5.2.6-3.9 3.5 1.1 5.1-4.6-2.6-4.6 2.6 1.1-5.1-3.9-3.5 5.2-.6z" fill="url(#lg0)"/></svg>
+<h1 class="brand">Riyadh Nights<br>ليالي الرياض</h1>
+<svg class="sadu" viewBox="0 0 230 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="230" height="12" fill="url(#saduPat0)"/>
+</svg>
+<p class="tag" style="margin-top:4px">Choose your language · اختر اللغة</p>
+<div class="langRow">
+  <div class="langCard" role="button" tabindex="0" onclick="chooseLang('ar')" onkeydown="if(event.key==='Enter')chooseLang('ar')">
+    <div class="f1">🕌</div><b class="goldtext">العربية</b><span>الواجهة بالعربي</span>
+  </div>
+  <div class="langCard" role="button" tabindex="0" onclick="chooseLang('en')" onkeydown="if(event.key==='Enter')chooseLang('en')">
+    <div class="f1">🌙</div><b class="goldtext">English</b><span>English interface</span>
+  </div>
+</div>
+</div>
+
+<div class="s" id="home">
+<svg class="skyline" viewBox="0 0 400 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d1e"/><stop offset="1" stop-color="#03040a"/></linearGradient></defs>
+  <path d="M0,150 L0,95 L18,95 L18,70 L28,70 L28,95 L40,95 L40,55 L50,55 L50,40 L58,40 L58,95 L72,95 L72,80 L84,80 L84,95 L100,95 L100,30 L106,30 L106,20 L112,20 L112,95 L128,95 L128,60 L140,60 L140,95 L156,95 L156,45 L164,45 L164,10 L170,10 L170,45 L178,45 L178,95 L196,95 L196,65 L208,65 L208,95 L224,95 L224,25 L230,25 L230,15 L236,15 L236,95 L252,95 L252,75 L264,75 L264,95 L280,95 L280,50 L292,50 L292,95 L308,95 L308,35 L314,35 L314,18 L320,18 L320,95 L336,95 L336,70 L348,70 L348,95 L364,95 L364,58 L376,58 L376,95 L400,95 L400,150 Z" fill="url(#skg)"/>
+  <!-- برج المملكة: هيكل مطعّم بالذهبي وفتحة القوس العلوية -->
+  <path d="M224,95 L224,25 L230,25 L230,15 L236,15 L236,95 Z" fill="#0d1026" stroke="#f2c14e55" stroke-width="0.6"/>
+  <path d="M227,22 a3.2,3.2 0 1 0 6,0" fill="none" stroke="#f2c14e99" stroke-width="1.1"/>
+  <!-- نخلتان رمز تراثي على طرفي الأفق -->
+  <g class="glow" fill="#1a3326" stroke="#2fe6c955" stroke-width="0.4">
+    <path d="M22,95 L22,78 M22,80 c-6,-3 -9,-9 -8,-13 c5,1 8,6 8,11 M22,80 c6,-3 9,-9 8,-13 c-5,1 -8,6 -8,11 M22,79 c-5,-6 -5,-12 -2,-16 c4,3 5,9 2,14 M22,79 c5,-6 5,-12 2,-16 c-4,3 -5,9 -2,14"/>
+  </g>
+  <g class="glow" fill="#1a3326" stroke="#2fe6c955" stroke-width="0.4">
+    <path d="M382,95 L382,80 M382,82 c-5,-2.5 -7.5,-7.5 -6.5,-11 c4,1 6.5,5 6.5,9.5 M382,82 c5,-2.5 7.5,-7.5 6.5,-11 c-4,1 -6.5,5 -6.5,9.5"/>
+  </g>
+  <circle class="glow" cx="112" cy="18" r="2.2" fill="#ffe49a"/>
+  <circle class="glow" cx="170" cy="9" r="1.8" fill="#9ff3e6"/>
+  <circle class="glow" cx="230" cy="19" r="1.6" fill="#ffe49a"/>
+  <circle class="glow" cx="314" cy="17" r="1.8" fill="#9ff3e6"/>
+</svg>
+<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M42 8a24 24 0 1 0 14 40A20 20 0 0 1 42 8z" fill="url(#lg)"/><path d="M47 14l2.2 4.8 5.2.6-3.9 3.5 1.1 5.1-4.6-2.6-4.6 2.6 1.1-5.1-3.9-3.5 5.2-.6z" fill="url(#lg)"/></svg>
+<div class="topBadges">
+  <div class="badge store" data-i18n="badge_store">📲 حمّل من جوجل بلاي: مكتبة ليالي الرياض</div>
+  <div class="badge offer" data-i18n="badge_offer">كل الألعاب مجانية الليلة</div>
+</div>
+<h1 class="brand">ليالي الرياض</h1>
+<svg class="sadu" viewBox="0 0 230 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="230" height="12" fill="url(#saduPat0)"/>
+</svg>
+<p class="tag" data-i18n="home_tag">اختر جهازك عشان نبدأ اللعب</p>
+<div class="devRow">
+<div class="devCard tv" role="button" tabindex="0" onclick="show('hub')" onkeydown="if(event.key==='Enter')show('hub')">
+  <svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg>
+  <b data-i18n="dev_tv_name">تلفزيون</b><span data-i18n="dev_tv_desc">استضف اللعبة على الشاشة الكبيرة</span>
+</div>
+<div class="devCard phone" role="button" tabindex="0" onclick="requestFS();show('join')" onkeydown="if(event.key==='Enter'){requestFS();show('join')}">
+  <svg class="di" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.3h2" stroke-linecap="round"/></svg>
+  <b data-i18n="dev_phone_name">جوال</b><span data-i18n="dev_phone_desc">ادخل برمز الغرفة وتحكم من جوالك</span>
+</div>
+</div>
+</div>
+
+<div class="s" id="hub">
+<h1 class="brand" id="hubTitle">ولا لعبة بعد</h1>
+<p class="tag" id="hubTag">أضف أول لعبة من مكتبتك وتظهر لك هنا</p>
+<svg class="sadu" viewBox="0 0 230 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect width="230" height="12" fill="url(#saduPat0)"/>
+</svg>
+<div id="hubGrid">
+<div class="gcard add" id="addGamesTile" role="button" tabindex="0" onclick="openAddGames()" onkeydown="if(event.key==='Enter')openAddGames()"><div class="gi">➕</div><b class="goldtext" data-i18n="add_tile_name">إضافة ألعاب</b><p data-i18n="add_tile_desc">حمّل مكتبة ليالي الرياض على جوالك وأضف لعبة جديدة لهذي القائمة</p></div>
+</div>
+<button class="back" data-i18n="back" onclick="show('home')" style="margin-top:10px">⬅ رجوع</button>
+</div>
+
+<div id="addGamesOverlay">
+<div class="agCard">
+<div id="agStep1">
+  <h2 class="goldtext" data-i18n="ag_step1_title">➕ إضافة ألعاب جديدة</h2>
+  <div class="dlBanner"><span class="ic">📲</span><b data-i18n="ag_dl_banner">حمّل مكتبة ليالي الرياض</b></div>
+  <ol class="steps">
+    <li><span class="n">1</span><span><b style="color:var(--gold-soft)" data-i18n="ag_li1_b">حمّل مكتبة ليالي الرياض</b><span data-i18n="ag_li1_rest"> على جوالك وافتحها.</span></span></li>
+    <li><span class="n">2</span><span data-i18n="ag_li2">اضغط «التالي» هنا، وبيظهر لك رمز وباركود.</span></li>
+    <li><span class="n">3</span><span data-i18n="ag_li3">اكتب الرمز في المكتبة، واختر أي لعبة (أو صورة أو فيديو) واضغط «إضافة» — تنتقل مباشرة لهذا التلفزيون.</span></li>
+  </ol>
+  <button class="gold" data-i18n="next" style="margin-top:16px;padding:12px 34px;font-size:16px" onclick="agShowCode()">التالي ▶</button><br>
+  <button class="back" data-i18n="cancel" onclick="closeAddGames()" style="margin-top:8px">إلغاء</button>
+</div>
+<div id="agStep2" style="display:none">
+  <h2 class="goldtext" data-i18n="ag_step2_title">📡 بانتظار الاتصال من جوالك</h2>
+  <p id="agCode" class="agCode">......</p>
+  <div id="agMk"></div>
+  <p id="agProgress" data-i18n="ag_progress_default" style="color:var(--muted);margin-top:14px;line-height:1.7">افتح «مكتبة ليالي الرياض» واكتب هذا الرمز</p>
+  <div class="pbar" id="agBarWrap"><i id="agBar"></i></div>
+  <button class="back" data-i18n="cancel" onclick="closeAddGames()" style="margin-top:14px">إلغاء</button>
+</div>
+<div id="agStep3" style="display:none">
+  <h2 class="goldtext" data-i18n="ag_step3_title">✅ تمت الإضافة</h2>
+  <div id="agGameIcon" style="font-size:60px;margin:14px 0"></div>
+  <p id="agGameName" style="font-size:22px;font-weight:900"></p>
+  <button class="gold" data-i18n="next" style="margin-top:18px;padding:12px 34px" onclick="agShowFinal()">التالي ▶</button>
+</div>
+<div id="agStep4" style="display:none">
+  <p data-i18n="ag_step4_text" style="color:var(--muted);margin-bottom:12px;line-height:1.7">جاهزة، وموجودة بقائمة الألعاب.</p>
+  <button class="gold" data-i18n="play_now" style="padding:12px 30px" onclick="agPlayNow()">▶️ لعب الحين</button><br>
+  <button class="back" data-i18n="exit" style="margin-top:10px" onclick="closeAddGames()">✖ خروج</button>
+</div>
+</div>
+</div>
+
+<div class="s" id="tv">
+<div id="tvTop"><div class="box" id="codeBox"><span data-i18n="tv_code_label">رمز الغرفة</span><br><span id="code">...</span><div id="mk"></div></div></div>
+</div>
+
+<div class="s" id="join">
+<h1 class="brand" data-i18n="join_title">📱 دخول اللعبة</h1><p class="tag" data-i18n="join_tag">اكتب رمز الغرفة اللي طالع عندكم بالتلفزيون</p>
+<div class="joinCard">
+<div style="display:flex;gap:8px;align-items:stretch">
+<input id="jc" data-i18n-ph="join_code_ph" placeholder="رمز الغرفة (4 أرقام)" inputmode="numeric" style="flex:1">
+<button id="qrScanBtn" onclick="openQrScan()" data-i18n-aria="qr_scan_aria" style="width:52px;flex:0 0 52px;font-size:22px;padding:0" aria-label="مسح الباركود">📷</button>
+</div>
+<input id="jn" data-i18n-ph="join_name_ph" placeholder="اسمك">
+<button data-i18n="join_btn" onclick="joinGame()">▶ دخول</button>
+<p id="jm"></p>
+</div>
+<button class="back" data-i18n="back" onclick="show('home')">⬅ رجوع</button>
+</div>
+
+<div id="qrScanOverlay" style="display:none;position:fixed;inset:0;background:#000;z-index:999;flex-direction:column;align-items:center;justify-content:center">
+<video id="qrScanVideo" autoplay playsinline muted style="width:100%;max-width:420px;border-radius:16px"></video>
+<canvas id="qrScanCanvas" style="display:none"></canvas>
+<p id="qrScanMsg" data-i18n="qr_scan_msg" style="color:#fff;margin-top:14px;text-align:center;padding:0 16px">وجّه الكاميرا لرمز QR اللي طالع بالتلفزيون 📺</p>
+<button class="r" data-i18n="cancel" onclick="closeQrScan()" style="margin-top:14px;padding:11px 28px">إلغاء</button>
+</div>
+
+<div class="s" id="ph">
+<div id="phSpin"></div>
+<p id="phMsg" data-i18n="ph_connecting">⏳ جاري الاتصال...</p>
+<div class="pbar" id="phBarWrap"><i id="phBar"></i></div>
+</div>
+
+<div id="busy"><div class="ring"></div><p id="busyMsg" data-i18n="busy_default">جاري التحميل...</p></div>
+<script>
+/* ===== محرك التحميل: ما نكشف الواجهة إلا لما الخطوط + مكتبات الاتصال تجهز (عشان ما يتبدّل شكل النص فجأة) ===== */
+(function(){
+ const g=id=>document.getElementById(id);
+ const Tx=k=>(typeof T==='function')?T(k):({splash_fonts:'Loading fonts... / نحمّل الخطوط...',splash_conn:'Preparing connection... / نجهّز الاتصال...',splash_ready:'Ready / جاهز',splash_err_libs:'Could not load connection libraries / تعذر تحميل مكتبات الاتصال',splash_err_slow:'Slow network / الشبكة بطيئة',splash_title:'Loading... / جاري التحميل...'})[k];
+ const T0=Date.now();let fontsStarted=false,fontsDone=false,done=false,loadFired=false;
+ const FONT_TEXT='ليالي الرياض اختر جهازك تلفزيون جوال ابتثجحخدذرزسشصضطظعغفقكلمنهوي ٠١٢٣٤٥٦٧٨٩ Riyadh Nights Choose device TV Phone 0123456789';
+ function set(p,t){const b=g('ldBar');if(b)b.style.width=Math.max(4,Math.min(100,p))+'%';const s=g('ldSub');if(s&&t)s.textContent=t}
+ function fail(msg){const sp=g('splash');if(!sp)return;sp.classList.add('err');set(100,msg);const tt=sp.querySelector('.ttl');if(tt)tt.textContent=(typeof T==='function')?T('splash_err_libs'):'Loading failed / تعذر التحميل'}
+ function finish(){
+  if(done)return;done=true;set(100,Tx('splash_ready'));
+  setTimeout(()=>{document.body.classList.remove('loading');const sp=g('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),600)}},250);
+ }
+ function startFonts(){
+  if(fontsStarted)return;fontsStarted=true;
+  if(!document.fonts||!document.fonts.load){fontsDone=true;return}
+  const jobs=['400 16px Tajawal','500 16px Tajawal','700 16px Tajawal','800 16px Tajawal','900 16px Tajawal','400 16px Lalezar','600 16px Marcellus'].map(f=>document.fonts.load(f,FONT_TEXT).catch(()=>[]));
+  Promise.all(jobs).then(()=>document.fonts.ready).then(()=>{fontsDone=true},()=>{fontsDone=true});
+  setTimeout(()=>{fontsDone=true},9000);
+ }
+ window.addEventListener('load',()=>{loadFired=true});
+ const iv=setInterval(()=>{
+  if(done){clearInterval(iv);return}
+  const cssState=window.__gf; // 1 = تحميل، 2 = فشل
+  if(cssState===2)fontsDone=true; else if(cssState===1)startFonts();
+  if(!cssState&&Date.now()-T0>9000){window.__gf=2;fontsDone=true}
+  const libs=(typeof Peer!=='undefined');
+  const n=(cssState?1:0)+(fontsDone?1:0)+(libs?1:0);
+  set(8+n*30,!fontsDone?Tx('splash_fonts'):(!libs?Tx('splash_conn'):Tx('splash_ready')));
+  if(fontsDone&&libs){clearInterval(iv);finish();return}
+  if((window.__libErr||(loadFired&&!libs&&Date.now()-T0>3000))&&!libs&&Date.now()-T0>3000){clearInterval(iv);fail(Tx('splash_err_libs'))}
+  else if(Date.now()-T0>30000&&!libs){clearInterval(iv);fail(Tx('splash_err_slow'))}
+ },100);
+})();
+</script>
+<script>
+/* ===== اللغة: قاموس كامل للواجهة عربي/إنجليزي ===== */
+const STR={
+ ar:{
+  splash_title:'جاري التحميل', splash_sub:'نجهّز لك ليالي الرياض...', splash_retry:'إعادة المحاولة',
+  splash_err_libs:'تعذر تحميل مكتبات الاتصال — تأكد من الإنترنت وحاول مرة ثانية',
+  splash_err_slow:'الشبكة بطيئة أو محجوبة — حاول مرة ثانية',
+  splash_fonts:'نحمّل الخطوط والتصميم...', splash_conn:'نجهّز الاتصال...', splash_ready:'جاهز',
+  lang_title:'اختر اللغة', lang_sub:'تقدر تغيّرها بعدين من فوق',
+  lang_ar_name:'العربية', lang_ar_sub:'الواجهة بالعربي', lang_en_name:'English', lang_en_sub:'Interface in English',
+  badge_store:'📲 حمّل من جوجل بلاي: مكتبة ليالي الرياض', badge_offer:'كل الألعاب مجانية الليلة',
+  home_tag:'اختر جهازك عشان نبدأ اللعب', dev_tv_name:'تلفزيون', dev_tv_desc:'استضف اللعبة على الشاشة الكبيرة',
+  dev_phone_name:'جوال', dev_phone_desc:'ادخل برمز الغرفة وتحكم من جوالك',
+  hub_title_empty:'ولا لعبة بعد', hub_tag_empty:'أضف أول لعبة من مكتبتك وتظهر لك هنا',
+  hub_title_games:'ألعابك', hub_tag_games:'اختر لعبة وابدأ الليلة',
+  add_tile_name:'إضافة ألعاب', add_tile_desc:'حمّل مكتبة ليالي الرياض على جوالك وأضف لعبة جديدة لهذي القائمة', back:'⬅ رجوع',
+  ag_step1_title:'➕ إضافة ألعاب جديدة', ag_dl_banner:'حمّل مكتبة ليالي الرياض',
+  ag_li1_b:'حمّل مكتبة ليالي الرياض', ag_li1_rest:' على جوالك وافتحها.',
+  ag_li2:'اضغط «التالي» هنا، وبيظهر لك رمز وباركود.',
+  ag_li3:'اكتب الرمز في المكتبة، واختر أي لعبة (أو صورة أو فيديو) واضغط «إضافة» — تنتقل مباشرة لهذا التلفزيون.',
+  next:'التالي ▶', cancel:'إلغاء', ag_step2_title:'📡 بانتظار الاتصال من جوالك',
+  ag_progress_default:'افتح «مكتبة ليالي الرياض» واكتب هذا الرمز',
+  ag_step3_title:'✅ تمت الإضافة', ag_step4_text:'جاهزة، وموجودة بقائمة الألعاب.', play_now:'▶️ لعب الحين', exit:'✖ خروج',
+  tv_code_label:'رمز الغرفة',
+  join_title:'📱 دخول اللعبة', join_tag:'اكتب رمز الغرفة اللي طالع عندكم بالتلفزيون',
+  join_code_ph:'رمز الغرفة (4 أرقام)', join_name_ph:'اسمك', join_btn:'▶ دخول', qr_scan_aria:'مسح الباركود',
+  qr_scan_msg:'وجّه الكاميرا لرمز QR اللي طالع بالتلفزيون 📺',
+  qr_cam_err:'ما قدرنا نفتح الكاميرا - تأكد من صلاحية الكاميرا للمتصفح',
+  qr_lib_err:'تعذر تحميل ماسح الباركود (تأكد من الاتصال بالإنترنت)', qr_read_ok:'تم قراءة الرمز ✅ اضغط دخول',
+  ph_connecting:'⏳ جاري الاتصال...', ph_loading_game:'⏳ جاري تحميل اللعبة...',
+  ph_tv_slow:'تأخر الاتصال بالتلفزيون أكثر من اللازم - تأكد إن التلفزيون لسى فاتح نفس اللعبة وإن الرمز صحيح',
+  ph_reconnecting:'📶 انقطع الاتصال، إعادة المحاولة...', ph_failed:'⚠️ تعذر الاتصال. تأكد من الرمز وأعد فتح الصفحة.',
+  ph_receiving:'📥 جاري استلام اللعبة...', ph_ready_prep:'📦 تم الاستلام، جاري التجهيز...',
+  ph_no_content:'⚠️ خطأ: محتوى اللعبة غير موجود محليًا', ph_empty_content:'⚠️ خطأ: محتوى اللعبة وصل فاضي',
+  ph_opening:'⏳ جاري فتح اللعبة...', ph_frame_err:'⚠️ خطأ بتحميل إطار اللعبة',
+  ph_timeout:'⚠️ اللعبة ما فتحت خلال', ph_seconds:'ثانية', ph_open_err:'⚠️ خطأ أثناء فتح اللعبة:',
+  ph_need_code_name:'اكتب الرمز والاسم', ph_connecting_dots:'جاري الاتصال...', ph_loading_libs:'جاري تحميل المكتبات...',
+  ph_wrong_err:'خطأ:', ph_retry:'— أعد المحاولة', ph_slow_retry:'⏳ الاتصال بطيء، نحاول مجدداً...',
+  ph_tv_no_send:'⚠️ التلفزيون ما بعث محتوى اللعبة - جرب تطفي اللعبة من التلفزيون وتفتحها من جديد',
+  busy_default:'جاري التحميل...', busy_opening_game:'جاري فتح اللعبة...', busy_libs:'جاري تحميل مكتبات الاتصال...',
+  ag_receiving:'📥 جاري الاستلام...', ag_corrupt:'⚠️ وصل ملف تالف — أعد الإرسال من المكتبة', ag_mb:'ميجا',
+  default_game_name:'لعبة جديدة', default_video_name:'فيديو جديد', default_image_name:'صورة جديدة',
+  tile_desc_game:'لعبة مُضافة من مكتبة الألعاب', tile_desc_video:'فيديو مُضاف من المكتبة', tile_desc_image:'صورة مُضافة من المكتبة',
+  fatal_title:'صار خطأ ومنع الصفحة من الفتح:', fatal_retry:'🔄 إعادة المحاولة', back_to_hub:'✖ رجوع للقائمة'
+ },
+ en:{
+  splash_title:'Loading', splash_sub:'Getting Riyadh Nights ready...', splash_retry:'Retry',
+  splash_err_libs:'Could not load the connection libraries — check your internet and try again',
+  splash_err_slow:'Slow or blocked network — please try again',
+  splash_fonts:'Loading fonts and design...', splash_conn:'Preparing the connection...', splash_ready:'Ready',
+  lang_title:'Choose your language', lang_sub:'You can change it later from the top',
+  lang_ar_name:'العربية', lang_ar_sub:'Arabic interface', lang_en_name:'English', lang_en_sub:'English interface',
+  badge_store:'📲 Get it on Google Play: Riyadh Nights Library', badge_offer:'All games free tonight',
+  home_tag:'Choose your device to start playing', dev_tv_name:'TV', dev_tv_desc:'Host the game on the big screen',
+  dev_phone_name:'Phone', dev_phone_desc:'Enter the room code and play from your phone',
+  hub_title_empty:'No games yet', hub_tag_empty:"Add your first game from the library and it'll show up here",
+  hub_title_games:'Your games', hub_tag_games:'Pick a game and start the night',
+  add_tile_name:'Add games', add_tile_desc:'Open the Riyadh Nights Library on your phone and add a new game to this list', back:'⬅ Back',
+  ag_step1_title:'➕ Add new games', ag_dl_banner:'Get the Riyadh Nights Library',
+  ag_li1_b:'Get the Riyadh Nights Library', ag_li1_rest:' on your phone and open it.',
+  ag_li2:'Tap "Next" here — a code and a QR will appear.',
+  ag_li3:'Type the code in the library app, pick any game (or photo or video) and tap "Add" — it goes straight to this TV.',
+  next:'Next ▶', cancel:'Cancel', ag_step2_title:'📡 Waiting for your phone to connect',
+  ag_progress_default:'Open the "Riyadh Nights Library" and type this code',
+  ag_step3_title:'✅ Added', ag_step4_text:'Ready, and saved in your game list.', play_now:'▶️ Play now', exit:'✖ Exit',
+  tv_code_label:'Room code',
+  join_title:'📱 Join the game', join_tag:'Type the room code shown on your TV',
+  join_code_ph:'Room code (4 digits)', join_name_ph:'Your name', join_btn:'▶ Join', qr_scan_aria:'Scan the QR code',
+  qr_scan_msg:'Point the camera at the QR code on the TV 📺',
+  qr_cam_err:"Could not open the camera — check the browser's camera permission",
+  qr_lib_err:'Could not load the QR scanner (check your internet connection)', qr_read_ok:'Code read ✅ tap Join',
+  ph_connecting:'⏳ Connecting...', ph_loading_game:'⏳ Loading the game...',
+  ph_tv_slow:"Connecting to the TV is taking longer than usual — make sure the TV still has the same game open and the code is correct",
+  ph_reconnecting:'📶 Connection dropped, retrying...', ph_failed:'⚠️ Could not connect. Check the code and reopen the page.',
+  ph_receiving:'📥 Receiving the game...', ph_ready_prep:'📦 Received, getting it ready...',
+  ph_no_content:"⚠️ Error: the game's content isn't available locally", ph_empty_content:'⚠️ Error: the game content arrived empty',
+  ph_opening:'⏳ Opening the game...', ph_frame_err:'⚠️ Error loading the game frame',
+  ph_timeout:"⚠️ The game didn't open within", ph_seconds:'seconds', ph_open_err:'⚠️ Error while opening the game:',
+  ph_need_code_name:'Enter the code and your name', ph_connecting_dots:'Connecting...', ph_loading_libs:'Loading libraries...',
+  ph_wrong_err:'Error:', ph_retry:'— try again', ph_slow_retry:'⏳ Connection is slow, retrying...',
+  ph_tv_no_send:"⚠️ The TV hasn't sent the game content — try turning the game off on the TV and opening it again",
+  busy_default:'Loading...', busy_opening_game:'Opening the game...', busy_libs:'Loading connection libraries...',
+  ag_receiving:'📥 Receiving...', ag_corrupt:'⚠️ A corrupted file arrived — resend it from the library', ag_mb:'MB',
+  default_game_name:'New game', default_video_name:'New video', default_image_name:'New photo',
+  tile_desc_game:'Game added from the games library', tile_desc_video:'Video added from the library', tile_desc_image:'Photo added from the library',
+  fatal_title:'Something went wrong and the page was blocked from opening:', fatal_retry:'🔄 Retry', back_to_hub:'✖ Back to menu'
+ }
+};
+let APP_LANG='ar';
+try{if(localStorage.wrgLang==='en'||localStorage.wrgLang==='ar')APP_LANG=localStorage.wrgLang}catch(_){}
+function T(k){return (STR[APP_LANG]&&STR[APP_LANG][k]!=null)?STR[APP_LANG][k]:(STR.ar[k]!=null?STR.ar[k]:k)}
+let hubHasGames=false;
+function updateHubHeader(){
+ const t=$('hubTitle'),g=$('hubTag');
+ if(t)t.textContent=T(hubHasGames?'hub_title_games':'hub_title_empty');
+ if(g)g.textContent=T(hubHasGames?'hub_tag_games':'hub_tag_empty');
+}
+function applyLang(lang){
+ APP_LANG=(lang==='en')?'en':'ar';
+ try{localStorage.wrgLang=APP_LANG}catch(_){}
+ document.documentElement.lang=APP_LANG;
+ document.documentElement.dir=(APP_LANG==='ar')?'rtl':'ltr';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.getAttribute('data-i18n'))});
+ document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=T(el.getAttribute('data-i18n-ph'))});
+ document.querySelectorAll('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',T(el.getAttribute('data-i18n-aria')))});
+ const lt=$('langToggle'); if(lt) lt.textContent=(APP_LANG==='ar')?'English 🌐':'🌐 العربية';
+ updateHubHeader();
+ broadcastLang();
+}
+function toggleLang(){ applyLang(APP_LANG==='ar'?'en':'ar'); }
+function chooseLang(lang){ applyLang(lang); show('home'); const lt=$('langToggle'); if(lt)lt.style.display='inline-block'; }
+/* يرسل تغيّر اللغة لأي لعبة مفتوحة الآن (تلفزيون أو جوال) حتى تبدّل نصوصها لو تدعم ذلك */
+function broadcastLang(){
+ try{if(embTv&&embTv.iframe&&embTv.iframe.contentWindow)embTv.iframe.contentWindow.postMessage({__emb:1,lang:APP_LANG},'*')}catch(e){}
+ try{if(embPh&&embPh.iframe&&embPh.iframe.contentWindow)embPh.iframe.contentWindow.postMessage({__emb:1,lang:APP_LANG},'*')}catch(e){}
+}
+
+function showFatal(msg){
+ try{const old=document.getElementById('fatalErr');if(old)old.remove();
+  const d=document.createElement('div');d.id='fatalErr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1d33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;font-family:system-ui,Tahoma,sans-serif';
+  d.innerHTML='<div style="font-size:40px">⚠️</div><div style="font-size:17px;max-width:320px">'+T('fatal_title')+'<br><span style="opacity:.8;font-size:13px">'+String(msg).replace(/</g,'&lt;').slice(0,200)+'</span></div><button style="background:#1e88e5;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:16px" onclick="location.reload()">'+T('fatal_retry')+'</button>';
+  document.body.appendChild(d);}catch(_){}
+}
+function libsReady(){return typeof Peer!=='undefined'}
+function waitLibs(cb,tries){tries=tries||0;if(libsReady())return cb();if(tries>100)return showFatal(T('splash_err_libs'));setTimeout(()=>waitLibs(cb,tries+1),150)}
+const $=i=>document.getElementById(i);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PEER_CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
+function show(i){document.querySelectorAll('.s').forEach(e=>e.style.display='none');$(i).style.display=(i==='ph')?'flex':(i==='tv'?'block':'flex');const lt=$('langToggle');if(lt)lt.style.display=(i==='langGate')?'none':'inline-block'}
+function requestFS(){
+ try{
+  const el=document.documentElement;
+  const fn=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
+  if(!fn)return;const r=fn.call(el);if(r&&r.catch)r.catch(()=>{});
+ }catch(e){}
+}
+function busy(msg){$('busyMsg').textContent=msg||T('busy_default');$('busy').style.display='flex'}
+function unbusy(){$('busy').style.display='none'}
+function phStatus(msg,pct,isErr){
+ const m=$('phMsg');if(m)m.textContent=msg||'';
+ const w=$('phBarWrap'),b=$('phBar');
+ if(w&&b){const has=(pct!=null&&pct>=0);w.style.display=has?'block':'none';b.style.width=Math.max(0,Math.min(100,pct||0))+'%'}
+ const sp=$('phSpin');if(sp)sp.style.display=(msg&&!isErr)?'block':'none';
+}
+const fmtMB=b=>(b/1048576).toFixed(b>=104857600?0:1);
+
+/* ===== الباركود: QR حقيقي (ISO 18004) مولَّد داخل الملف نفسه، يقبل المسح من أي كاميرا ===== */
+/* ===== مولّد QR حقيقي (ISO 18004) مدمج داخل الملف - بدون مكتبات خارجية ===== */
+function wrgQrMatrix(text){
+ const ECC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26];
+ const BLK=[-1,1,1,2,2,4,4,4,5,5,5,5,8,9,9,10,10,11,13,14,16];
+ const bytes=Array.from(new TextEncoder().encode(String(text)));
+ const rawMods=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ const dataCw=v=>Math.floor(rawMods(v)/8)-ECC[v]*BLK[v];
+ let ver=1;
+ for(;;ver++){
+  if(ver>20)throw new Error('qr-too-long');
+  if(4+(ver<10?8:16)+bytes.length*8<=dataCw(ver)*8)break;
+ }
+ const bb=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bb.push((v>>>i)&1)};
+ put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+ const cap=dataCw(ver)*8;
+ put(0,Math.min(4,cap-bb.length));put(0,(8-bb.length%8)%8);
+ for(let p=0xEC;bb.length<cap;p^=0xEC^0x11)put(p,8);
+ const data=[];for(let i=0;i<bb.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bb[i+j];data.push(v)}
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const eccLen=ECC[ver],nb=BLK[ver],raw=Math.floor(rawMods(ver)/8);
+ const gen=new Array(eccLen).fill(0);gen[eccLen-1]=1;
+ for(let i=0,root=1;i<eccLen;i++){for(let j=0;j<eccLen;j++){gen[j]=mul(gen[j],root);if(j+1<eccLen)gen[j]^=gen[j+1]}root=mul(root,2)}
+ const numShort=nb-raw%nb,shortLen=Math.floor(raw/nb),blocks=[];
+ for(let i=0,k=0;i<nb;i++){
+  const dat=data.slice(k,k+shortLen-eccLen+(i<numShort?0:1));k+=dat.length;
+  const res=new Array(eccLen).fill(0);
+  for(const b of dat){const f=b^res.shift();res.push(0);gen.forEach((c,x)=>{res[x]^=mul(c,f)})}
+  if(i<numShort)dat.push(0);
+  blocks.push(dat.concat(res));
+ }
+ const all=[];
+ for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-eccLen||j>=numShort)all.push(b[i])});
+ const size=ver*4+17;
+ const M=Array.from({length:size},()=>new Array(size).fill(false));
+ const F=Array.from({length:size},()=>new Array(size).fill(false));
+ const setF=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)setF(x,y,d!==2&&d!==4)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ if(ver>1){
+  const na=Math.floor(ver/7)+2,step=ver===32?26:Math.ceil((ver*4+4)/(na*2-2))*2,pos=[6];
+  for(let p=size-7;pos.length<na;p-=step)pos.splice(1,0,p);
+  for(let i=0;i<na;i++)for(let j=0;j<na;j++){
+   if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }
+ }
+ const fmt=mask=>{
+  const d=mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);
+  const bits=((d<<10)|r)^0x5412,g=i=>((bits>>>i)&1)!==0;
+  for(let i=0;i<=5;i++)setF(8,i,g(i));setF(8,7,g(6));setF(8,8,g(7));setF(7,8,g(8));
+  for(let i=9;i<15;i++)setF(14-i,8,g(i));
+  for(let i=0;i<8;i++)setF(size-1-i,8,g(i));
+  for(let i=8;i<15;i++)setF(8,size-15+i,g(i));
+  setF(8,size-8,true);
+ };
+ fmt(0);
+ if(ver>=7){
+  let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);
+  const bits=(ver<<12)|r;
+  for(let i=0;i<18;i++){const b=((bits>>>i)&1)!==0,a=size-11+i%3,c=Math.floor(i/3);setF(a,c,b);setF(c,a,b)}
+ }
+ for(let right=size-1,i=0;right>=1;right-=2){
+  if(right===6)right=5;
+  for(let v=0;v<size;v++)for(let j=0;j<2;j++){
+   const x=right-j,up=((right+1)&2)===0,y=up?size-1-v:v;
+   if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)!==0;i++}
+  }
+ }
+ const mask=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  if(F[y][x])continue;let inv;
+  switch(m){case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;case 3:inv=(x+y)%3===0;break;
+   case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;
+   case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0}
+  if(inv)M[y][x]=!M[y][x];
+ }};
+ const penalty=()=>{
+  let p=0;
+  const line=get=>{let run=1;for(let i=1;i<size;i++){if(get(i)===get(i-1)){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}};
+  for(let y=0;y<size;y++)line(i=>M[y][i]);
+  for(let x=0;x<size;x++)line(i=>M[i][x]);
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+  const pat=[true,false,true,true,true,false,true,false,false,false,false];
+  const chk=get=>{for(let i=0;i+11<=size;i++){let a=true,b=true;for(let k=0;k<11;k++){if(get(i+k)!==pat[k])a=false;if(get(i+k)!==pat[10-k])b=false}if(a||b)p+=40}};
+  for(let y=0;y<size;y++)chk(i=>M[y][i]);
+  for(let x=0;x<size;x++)chk(i=>M[i][x]);
+  let dark=0;for(const r of M)for(const c of r)if(c)dark++;
+  p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;
+  return p;
+ };
+ let best=0,min=1e9;
+ for(let m=0;m<8;m++){mask(m);fmt(m);const p=penalty();if(p<min){min=p;best=m}mask(m)}
+ mask(best);fmt(best);
+ return M;
+}
+function wrgDrawQR(host,text,px){
+ try{
+  const M=wrgQrMatrix(text),n=M.length,q=4,sc=Math.max(2,Math.floor(px/(n+q*2)));
+  const c=document.createElement('canvas');c.width=c.height=(n+q*2)*sc;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(M[r][k])x.fillRect((k+q)*sc,(r+q)*sc,sc,sc);
+  c.style.cssText='display:block;border-radius:12px;image-rendering:pixelated';
+  host.innerHTML='';host.appendChild(c);return true;
+ }catch(e){host.innerHTML='';return false}
+}
+
+
+function renderJoinQR(code){ if($('mk')) wrgDrawQR($('mk'),String(code),150) }
+
+/*__XFER_START__*/
+/* ===== نقل ملفات ضخمة (ألعاب / صور / فيديو) عبر WebRTC: بلا حد أقصى، بدون تحميل كل شي بالذاكرة كنص ===== */
+const WRG_RAW_CHUNK=45000;          // بايت لكل قطعة (يقبل القسمة على 3 => base64 نظيف 60000 حرف)
+const WRG_MAX_BUFFERED=1000000;     // ضغط خلفي: ننتظر لو قناة البيانات ممتلئة
+function wrgU8ToB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function wrgMime(m){m=m||'text/html';return /^text\//.test(m)&&!/charset/i.test(m)?m+';charset=utf-8':m}
+async function wrgSendBlob(conn,blob,mime,onProgress){
+ const total=Math.max(1,Math.ceil(blob.size/WRG_RAW_CHUNK));
+ try{conn.send(JSON.stringify({_embB64Meta:1,total,size:blob.size,mime:mime||'text/html'}))}catch(e){return false}
+ for(let i=0;i<total;i++){
+  if(!conn||!conn.open)return false;
+  while(conn.dataChannel&&conn.dataChannel.bufferedAmount>WRG_MAX_BUFFERED){await sleep(25);if(!conn.open)return false}
+  const u=new Uint8Array(await blob.slice(i*WRG_RAW_CHUNK,(i+1)*WRG_RAW_CHUNK).arrayBuffer());
+  try{conn.send(JSON.stringify({_embB64Chunk:1,i,data:wrgU8ToB64(u)}))}catch(e){return false}
+  if(onProgress)onProgress(i+1,total);
+  await sleep(2);
+ }
+ return true;
+}
+/* يجمّع القطع (نص base64 أو بايتات خام، بأي حجم قطعة) مباشرة إلى بايتات ثم Blob */
+function wrgAssembler(total){
+ const pend=new Map(),parts=[];let next=0,carry='',got=0,bytes=0;
+ function eat(v,last){
+  if(typeof v==='string'){
+   let s=carry+v.replace(/\s+/g,'');
+   const cut=last?s.length:s.length-(s.length%4);
+   carry=s.slice(cut);s=s.slice(0,cut);
+   if(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts.push(u);bytes+=u.length}
+  }else if(v){
+   const u=(v instanceof ArrayBuffer)?new Uint8Array(v):new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+   parts.push(u);bytes+=u.length;
+  }
+ }
+ return{
+  total,
+  add(i,v){
+   if(!(i>=next)||pend.has(i)||i>=total)return;
+   got++;pend.set(i,v);
+   while(pend.has(next)){const x=pend.get(next);pend.delete(next);next++;eat(x,next>=total)}
+  },
+  get got(){return got},
+  get bytes(){return bytes},
+  done(){return next>=total},
+  blob(mime){return new Blob(parts,{type:mime})}
+ };
+}
+function wrgHasBinary(x,d){
+ d=d||0;if(!x||typeof x!=='object'||d>3)return false;
+ if(x instanceof ArrayBuffer||ArrayBuffer.isView(x)||(typeof Blob!=='undefined'&&x instanceof Blob))return true;
+ for(const k in x){if(wrgHasBinary(x[k],d+1))return true}
+ return false;
+}
+/*__XFER_END__*/
+
+
+/* ===== إضافة ألعاب / صور / فيديو من تطبيق المكتبة ===== */
+let libPeer=null, libConn=null, agPendingGame=null;
+const DYN_GAMES={};
+const EMB_GAMES={};   // id -> {blob,mime,size,url}
+function isEmbGame(g){return !!EMB_GAMES[g]}
+function embUrl(kind){const g=EMB_GAMES[kind];if(!g)return null;if(!g.url)g.url=URL.createObjectURL(g.blob);return g.url}
+const EMB_SANDBOX='allow-scripts allow-modals allow-popups allow-forms allow-pointer-lock allow-downloads allow-presentation allow-orientation-lock';
+function guessMime(m){
+ const explicit=m.mime||m.mimeType||m.contentType;if(explicit)return String(explicit);
+ const n=String(m.name||'').toLowerCase();
+ if(/\.(mp4|m4v|mov)$/.test(n))return 'video/mp4';if(/\.webm$/.test(n))return 'video/webm';
+ if(/\.(png)$/.test(n))return 'image/png';if(/\.(jpe?g)$/.test(n))return 'image/jpeg';if(/\.(gif)$/.test(n))return 'image/gif';if(/\.(webp)$/.test(n))return 'image/webp';
+ return 'text/html';
+}
+function openAddGames(){
+  $('addGamesOverlay').style.display='flex';
+  $('agStep1').style.display='block'; $('agStep2').style.display='none'; $('agStep3').style.display='none'; $('agStep4').style.display='none';
+}
+function closeAddGames(){
+  $('addGamesOverlay').style.display='none';
+  if(libPeer){ try{libPeer.destroy()}catch(e){} }
+  libPeer=null; libConn=null; agPendingGame=null;
+}
+function agSetProgress(text,pct){
+  if($('agProgress'))$('agProgress').textContent=text;
+  const w=$('agBarWrap');if(w){w.style.display=(pct==null)?'none':'block';$('agBar').style.width=Math.max(0,Math.min(100,pct||0))+'%'}
+}
+function agShowCode(){
+  if(!libsReady()){ busy(T('busy_libs')); waitLibs(()=>{unbusy();agShowCode()}); return; }
+  $('agStep1').style.display='none'; $('agStep2').style.display='block';
+  const code6=String(100000+Math.floor(Math.random()*900000));
+  $('agCode').textContent=code6;
+  wrgDrawQR($('agMk'),code6,170);
+  agSetProgress(T('ag_progress_default'),null);
+  if(libPeer){ try{libPeer.destroy()}catch(e){} }
+  libPeer=new Peer('wrglib'+code6,PEER_CFG);
+  libPeer.on('error',e=>{ if(e&&e.type==='unavailable-id'){ try{libPeer.destroy()}catch(_){} agShowCode(); } });
+  libPeer.on('connection',c=>{
+    libConn=c;
+    let rx=null,meta=null;
+    c.on('data',d=>{
+      try{
+        const m=(typeof d==='string')?JSON.parse(d):d;
+        if(!m)return;
+        if(m.t==='meta'){
+          meta={name:m.name,icon:m.icon,mime:guessMime(m),size:+m.size||0,total:Math.max(1,+m.totalChunks||0)};
+          rx=wrgAssembler(meta.total);
+          agSetProgress(T('ag_receiving')+' 0%',0);
+        }
+        else if(m.t==='chunk'&&rx){
+          rx.add(m.i,m.data);
+          try{c.send(JSON.stringify({t:'ack',i:m.i}))}catch(_){}
+          const pct=Math.round(rx.got/rx.total*100);
+          agSetProgress(T('ag_receiving')+' '+pct+'%'+(rx.bytes?' ('+fmtMB(rx.bytes)+(meta.size?' / '+fmtMB(meta.size):'')+' '+T('ag_mb')+')':''),pct);
+          if(rx.done()){ const r=rx; rx=null; agSetProgress('📦 '+T('busy_opening_game'),100); finishReceiveGame(meta,r.blob(wrgMime(meta.mime))); }
+        }
+      }catch(e){ rx=null; agSetProgress(T('ag_corrupt'),null); }
+    });
+  });
+}
+function finishReceiveGame(meta,blob){
+  const id='dyn_'+Date.now();
+  EMB_GAMES[id]={blob:blob,mime:meta.mime,size:blob.size};
+  const isVid=/^video\//.test(meta.mime),isImg=/^image\//.test(meta.mime);
+  DYN_GAMES[id]={name:meta.name||(isVid?T('default_video_name'):isImg?T('default_image_name'):T('default_game_name')),icon:meta.icon||(isVid?'🎬':isImg?'🖼️':'🎮'),mime:meta.mime};
+  agPendingGame=id;
+  $('agGameIcon').textContent=DYN_GAMES[id].icon;
+  $('agGameName').textContent=DYN_GAMES[id].name;
+  $('agStep2').style.display='none'; $('agStep3').style.display='block';
+  addHubTile(id);
+}
+function agShowFinal(){ $('agStep3').style.display='none'; $('agStep4').style.display='block'; }
+function agPlayNow(){ const id=agPendingGame; closeAddGames(); if(id) hostGame(id); }
+function addHubTile(id){
+  if($('hubTile_'+id)) return;
+  const meta=DYN_GAMES[id];
+  const div=document.createElement('div');
+  div.className='gcard'; div.id='hubTile_'+id; div.style.setProperty('--gc','#ffe08a');
+  div.setAttribute('role','button'); div.tabIndex=0;
+  div.onclick=()=>hostGame(id);
+  div.onkeydown=e=>{if(e.key==='Enter')hostGame(id)};
+  const ic=document.createElement('div'); ic.className='gi'; ic.textContent=meta.icon;
+  const b=document.createElement('b'); b.textContent=meta.name;
+  const p=document.createElement('p');
+  p.textContent=/^video\//.test(meta.mime)?T('tile_desc_video'):/^image\//.test(meta.mime)?T('tile_desc_image'):T('tile_desc_game');
+  div.appendChild(ic); div.appendChild(b); div.appendChild(p);
+  $('addGamesTile').insertAdjacentElement('beforebegin',div);
+  hubHasGames=true; updateHubHeader();
+}
+
+/* ===== مسح رمز QR من الجوال ===== */
+let qrScanStream=null, qrScanRAF=null;
+async function openQrScan(){
+  if(typeof jsQR==='undefined'){ $('jm').textContent=T('qr_lib_err'); return; }
+  $('qrScanOverlay').style.display='flex'; $('qrScanMsg').textContent=T('qr_scan_msg');
+  try{
+    qrScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('qrScanVideo'); v.srcObject=qrScanStream; await v.play();
+    qrScanTick();
+  }catch(e){
+    $('qrScanMsg').textContent=T('qr_cam_err');
+  }
+}
+function qrScanTick(){
+  const v=$('qrScanVideo'), c=$('qrScanCanvas');
+  if(v&&v.readyState===v.HAVE_ENOUGH_DATA){
+    c.width=v.videoWidth; c.height=v.videoHeight;
+    const ctx=c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height);
+    try{
+      const img=ctx.getImageData(0,0,c.width,c.height);
+      const res=jsQR(img.data,img.width,img.height);
+      if(res&&res.data){
+        const digits=(res.data.match(/\d{3,6}/)||[res.data])[0];
+        $('jc').value=digits; closeQrScan(); $('jm').textContent=T('qr_read_ok');
+        return;
+      }
+    }catch(_){}
+  }
+  qrScanRAF=requestAnimationFrame(qrScanTick);
+}
+function closeQrScan(){
+  if(qrScanRAF) cancelAnimationFrame(qrScanRAF); qrScanRAF=null;
+  if(qrScanStream){ qrScanStream.getTracks().forEach(t=>t.stop()); qrScanStream=null; }
+  $('qrScanOverlay').style.display='none';
+}
+
+/* ===== ألعاب مدمجة داخل آيفريم (تشتغل فوق نفس اتصال الغرفة) ===== */
+let embTv=null,embPh=null,embPhReady=false,embPhQueue=[];
+function embOpenTv(kind,roomCode){
+ try{if(embTv&&embTv.iframe)embTv.iframe.remove()}catch(e){}
+ const url=embUrl(kind); if(!url)return;
+ busy(T('busy_opening_game'));
+ const ifr=document.createElement('iframe');
+ ifr.id='embTvFrame';
+ ifr.setAttribute('sandbox',EMB_SANDBOX);
+ ifr.setAttribute('allow','autoplay; fullscreen; gamepad');
+ ifr.src=url;
+ ifr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#05060b';
+ document.body.appendChild(ifr);
+ const bk=document.createElement('button');
+ bk.textContent=T('back_to_hub');
+ bk.style.cssText='position:fixed;top:10px;left:10px;z-index:9501;background:#c9302088;color:#fff;border:1px solid #fff5;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px';
+ bk.onclick=()=>{unbusy();embCloseTv();if(peer){try{peer.destroy()}catch(e){}}conns={};show('hub')};
+ document.body.appendChild(bk);
+ embTv={iframe:ifr,kind,backBtn:bk};
+ ifr.onload=()=>{unbusy();try{ifr.contentWindow.postMessage({__emb:1,init:1,role:'tv',code:roomCode,lang:APP_LANG},'*')}catch(e){}};
+ setTimeout(unbusy,15000+Math.round((EMB_GAMES[kind].size||0)/1e6)*100);
+}
+function embOpenPh(kind){
+ try{
+  try{if(embPh&&embPh.iframe)embPh.iframe.remove()}catch(e){}
+  const g=EMB_GAMES[kind];
+  if(!g||!g.blob){ phStatus(T('ph_no_content'),null,true); return; }
+  if(!g.blob.size){ phStatus(T('ph_empty_content'),null,true); return; }
+  phStatus(T('ph_opening')+' ('+fmtMB(g.blob.size)+' '+T('ag_mb')+')',null);
+  const ifr=document.createElement('iframe');
+  ifr.id='embPhFrame';
+  ifr.setAttribute('sandbox',EMB_SANDBOX);
+  ifr.setAttribute('allow','autoplay; fullscreen; gamepad; accelerometer; gyroscope');
+  ifr.src=embUrl(kind);
+  ifr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#05060b';
+  document.body.appendChild(ifr);
+  embPh={iframe:ifr,kind};embPhReady=false;
+  let loaded=false;
+  ifr.onload=()=>{loaded=true;try{ifr.contentWindow.postMessage({__emb:1,init:1,role:'ph',code:rcode,name:myName,lang:APP_LANG},'*')}catch(e){}embPhReady=true;try{while(embPhQueue.length){ifr.contentWindow.postMessage({__emb:1,data:embPhQueue.shift()},'*')}}catch(e){}phStatus('',null)};
+  ifr.onerror=()=>{ phStatus(T('ph_frame_err'),null,true); };
+  const wait=6000+Math.round(g.blob.size/1e6)*100;
+  setTimeout(()=>{ if(!loaded && embPh && embPh.kind===kind){ phStatus(T('ph_timeout')+' '+Math.round(wait/1000)+' '+T('ph_seconds'),null,true); } }, wait);
+ }catch(err){
+  phStatus(T('ph_open_err')+' '+(err&&err.message?err.message:err),null,true);
+ }
+}
+function embCloseTv(){try{if(embTv){if(embTv.iframe)embTv.iframe.remove();if(embTv.backBtn)embTv.backBtn.remove()}}catch(e){}embTv=null}
+function embClosePh(){try{if(embPh&&embPh.iframe)embPh.iframe.remove()}catch(e){}embPh=null;embPhReady=false;embPhQueue=[]}
+window.addEventListener('message',e=>{
+ const m=e&&e.data; if(!m||!m.__emb||m.init) return;
+ if(role==='tv'){
+  if(m.to!=null){const c=conns[m.to];if(c&&c.open){ if(wrgHasBinary(m.data)) c.send({_emb:1,d:m.data}); else c.send(JSON.stringify({_emb:1,d:m.data})) }}
+ } else if(role==='ph'){
+  if(m.data!==undefined && conn && conn.open) conn.send(m.data);
+ }
+});
+
+/* ===== المضيف (التلفزيون): ممر اتصال بين الجوالات واللعبة المدمجة ===== */
+let GAME=null,peer,role,conn,conns={},myName='',rcode='';
+function hostGame(g){GAME=g;host()}
+function host(){
+ if(!libsReady()){busy(T('busy_libs'));waitLibs(()=>{unbusy();host()});return}
+ if(peer){try{peer.destroy()}catch(e){}}
+ conns={};embCloseTv();
+ role='tv';show('tv');
+ const code=String(1000+Math.floor(Math.random()*9000));
+ peer=new Peer('wrg'+code,PEER_CFG);
+ peer.on('error',e=>{if(e.type==='unavailable-id')host();else $('code').textContent=T('ph_wrong_err')});
+ peer.on('open',()=>{ $('code').textContent=code; renderJoinQR(code); });
+ peer.on('disconnected',()=>peer.reconnect());
+ if(isEmbGame(GAME))embOpenTv(GAME,code);
+ peer.on('connection',c=>{
+   conns[c.peer]=c;
+   let blobSent=false,lastAnn=0;
+   const announce=()=>{const t=Date.now();if(t-lastAnn<3000)return;lastAnn=t;try{c.send(JSON.stringify({_embGame:GAME}))}catch(e){}};
+   const sendBlobOnce=d=>{
+     if(blobSent||!DYN_GAMES[GAME])return; blobSent=true;
+     // لو الجوال عنده اللعبة أصلًا (رجع بعد انقطاع) ما نعيد إرسالها
+     if(d&&d.t==='join'&&Array.isArray(d.have)&&d.have.indexOf(GAME)>=0)return;
+     const g=EMB_GAMES[GAME]; if(!g)return;
+     wrgSendBlob(c,g.blob,g.mime).then(ok=>{if(!ok)setTimeout(()=>{blobSent=false},2000)}).catch(()=>setTimeout(()=>{blobSent=false},2000));
+   };
+   c.on('open',announce);
+   c.on('data',d=>{try{announce();sendBlobOnce(d);if(embTv&&embTv.iframe&&embTv.iframe.contentWindow)embTv.iframe.contentWindow.postMessage({__emb:1,event:'data',id:c.peer,data:d},'*')}catch(e){}});
+   c.on('close',()=>{delete conns[c.peer];try{if(embTv&&embTv.iframe&&embTv.iframe.contentWindow)embTv.iframe.contentWindow.postMessage({__emb:1,event:'disconnect',id:c.peer},'*')}catch(e){}});
+   c.on('error',()=>{delete conns[c.peer]})});
+}
+
+/* ===== الجوال: دخول الغرفة واستقبال اللعبة المدمجة ===== */
+let rc=0,entered=0;
+function doConnect(c,n,first){
+ try{conn=peer.connect('wrg'+c,{reliable:true});
+  let opened=0;
+  setTimeout(()=>{if(!opened&&!entered){$('jm').textContent=T('ph_slow_retry');try{conn.close()}catch(_){}doConnect(c,n,first)}},9000);
+  conn.on('open',()=>{opened=1;rc=0;phStatus('',null);$('jm').textContent='';
+   conn.send({t:'join',name:n,have:Object.keys(EMB_GAMES)});
+   if(first&&!entered){entered=1;try{show('ph');phStatus(T('ph_loading_game'),null);
+    setTimeout(()=>{if(!embPh&&!rxA)phStatus(T('ph_tv_slow'),null,true)},7000)
+   }catch(e){showFatal(e.message||e);return}}});
+  let pendingEmbGame=null,rxA=null,rxMime='text/html',rxSize=0,rxDone=null;
+  function tryOpenPendingEmb(kind){
+    if(!embPh||embPh.kind!==kind){try{show('ph')}catch(e){}embOpenPh(kind)}
+  }
+  conn.on('data',d=>{try{
+   const nd=(typeof d==='string')?JSON.parse(d):d;
+   if(!nd)return;
+   if(nd._embB64Meta){
+     rxA=wrgAssembler(Math.max(1,+nd.total||1));rxMime=nd.mime||'text/html';rxSize=+nd.size||0;rxDone=null;
+     phStatus(T('ph_receiving')+' 0%',0);return;
+   }
+   if(nd._embB64Chunk){
+     if(!rxA)return;
+     rxA.add(nd.i,nd.data);
+     const pct=Math.round(rxA.got/rxA.total*100);
+     phStatus(T('ph_receiving')+' '+pct+'%'+(rxSize?' ('+fmtMB(rxA.bytes)+' / '+fmtMB(rxSize)+' '+T('ag_mb')+')':''),pct);
+     if(rxA.done()){
+       const blob=rxA.blob(wrgMime(rxMime));rxA=null;
+       phStatus(T('ph_ready_prep'),100);
+       if(pendingEmbGame && !EMB_GAMES[pendingEmbGame]){ EMB_GAMES[pendingEmbGame]={blob:blob,mime:rxMime,size:blob.size}; tryOpenPendingEmb(pendingEmbGame); }
+       else rxDone={blob:blob,mime:rxMime};
+     }
+     return;
+   }
+   if(nd._embGame){
+     pendingEmbGame=nd._embGame;
+     if(!EMB_GAMES[nd._embGame]&&rxDone){ EMB_GAMES[nd._embGame]={blob:rxDone.blob,mime:rxDone.mime,size:rxDone.blob.size}; rxDone=null; }
+     if(EMB_GAMES[nd._embGame]){ tryOpenPendingEmb(nd._embGame); }
+     else {
+       setTimeout(()=>{
+         if(pendingEmbGame===nd._embGame && !EMB_GAMES[nd._embGame] && !rxA){
+           phStatus(T('ph_tv_no_send'),null,true);
+         }
+       },8000);
+     }
+     return;
+   }
+   if(nd._emb){if(embPh&&embPhReady&&embPh.iframe&&embPh.iframe.contentWindow){try{embPh.iframe.contentWindow.postMessage({__emb:1,data:nd.d},'*')}catch(e){}}else{embPhQueue.push(nd.d);if(embPhQueue.length>300)embPhQueue.shift()}return}
+  }catch(e){}});
+  conn.on('close',()=>{if(rc<10){if(entered)phStatus(T('ph_reconnecting'),null);else $('jm').textContent=T('ph_reconnecting');setTimeout(()=>{rc++;doConnect(c,n,first)},Math.min(6000,800*(rc+1)))}else (entered?phStatus(T('ph_failed'),null,true):($('jm').textContent=T('ph_failed')))});
+  conn.on('error',()=>{});
+ }catch(_){setTimeout(()=>doConnect(c,n,first),1500)}
+}
+function joinGame(){
+ const c=$('jc').value.trim(),n=$('jn').value.trim();
+ if(!c||!n){$('jm').textContent=T('ph_need_code_name');return}
+ if(!libsReady()){$('jm').textContent=T('ph_loading_libs');waitLibs(joinGame);return}
+ requestFS();
+ $('jm').textContent=T('ph_connecting_dots');role='ph';myName=n;rcode=c;try{localStorage.jc=c;localStorage.jn=n}catch(_){}
+ peer=new Peer(PEER_CFG);
+ peer.on('error',e=>{$('jm').textContent=T('ph_wrong_err')+' '+e.type+' '+T('ph_retry');});
+ peer.on('open',()=>{
+  peer.on('disconnected',()=>peer.reconnect());
+  doConnect(c,n,1);
+ });
+}
+try{if(localStorage.jc){$('jc').value=localStorage.jc;$('jn').value=localStorage.jn||''}}catch(_){}
+applyLang(APP_LANG);
+</script>
+</body></html>
